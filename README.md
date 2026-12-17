@@ -19,12 +19,17 @@ The fitting error is measured at the points that determined the transform, so it
 ## Layout
 
 ```
-src/lidar_update/similarity.py   Umeyama/Kabsch transform and error metrics (tested)
+src/lidar_update/similarity.py   Umeyama/Kabsch transform and fit/leave-one-out errors (tested)
+src/lidar_update/icp.py          point-to-point and point-to-plane ICP (tested)
+src/lidar_update/metrics.py      rotation/translation/scale error, check points, cloud-to-cloud
 src/registration/                align_six_corners.py (portable), register_room.py (original)
 src/merging/                     merge_point_clouds.py (original)
 scripts/reproduce_baseline.py    reproduces and measures the manual baseline
+scripts/compare_icp_open3d.py    compares our ICP with Open3D's (run on your machine)
 tests/                           unit tests on synthetic data
 docs/SCRIPTS.md                  what each script does, and open questions
+docs/METRICS.md                  ground truth and metrics, fixed in advance
+docs/CHECKPOINTS.md              how to pick independent check points
 data/correspondences/            the six-point JSON files (small)
 reference/                       the archived transform matrix
 results/                         generated metrics
@@ -37,7 +42,7 @@ Large files (PLY clouds, photos, COLMAP/OpenMVS output) are not stored here; see
 
 ```sh
 python3 -m venv .venv && source .venv/bin/activate
-python -m pip install numpy pytest open3d
+python -m pip install numpy scipy pytest open3d
 python -m pip freeze > requirements-used.txt
 ```
 
@@ -47,6 +52,12 @@ python -m pip freeze > requirements-used.txt
 python -m pytest -q
 python scripts/reproduce_baseline.py
 ```
+
+## Progress
+
+- Step 0 audit: done.
+- Step 1: Kabsch/Umeyama, point-to-point and point-to-plane ICP written; 13 unit tests pass on synthetic data. Comparison with Open3D: run `python scripts/compare_icp_open3d.py` (not yet run).
+- Step 2: metrics fixed in `docs/METRICS.md`; independent check points still to be picked (`docs/CHECKPOINTS.md`).
 
 ## Roadmap
 
