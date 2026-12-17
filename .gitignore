@@ -1,0 +1,11 @@
+.venv/
+__pycache__/
+.DS_Store
+*.pyc
+*.ply
+*.mov
+*.zip
+*.mvs
+outputs/
+runs/
+requirements-used.txt

@@ -1,0 +1,34 @@
+{
+  "n_pairs": 6,
+  "scale": 0.38986243240197643,
+  "fit_errors": [
+    0.06813447488175403,
+    0.10078843138525145,
+    0.20233714854859175,
+    0.4505527181746412,
+    0.9324811824898958,
+    0.36810505603941124
+  ],
+  "fit_rmse": 0.458941023096537,
+  "leave_one_out_errors": [
+    0.20472011661054146,
+    0.3477084247036346,
+    0.26328632321886153,
+    0.7081017198497347,
+    1.3466077212220529,
+    0.5260828500683155
+  ],
+  "leave_one_out_rmse": 0.6860095636352344,
+  "leave_one_out_scales": [
+    0.3854507637238389,
+    0.3859483761232124,
+    0.38925563433832383,
+    0.38677765260448843,
+    0.4040792203163081,
+    0.38715256104472706
+  ],
+  "units": "reference LiDAR coordinate units (metres NOT yet verified)",
+  "note": "fit_rmse uses the fitted points; leave_one_out_rmse is the more honest number. Neither is a whole-room accuracy measurement.",
+  "matches_archived_matrix": true,
+  "archived_matrix_scale": 0.38986243240197643
+}
