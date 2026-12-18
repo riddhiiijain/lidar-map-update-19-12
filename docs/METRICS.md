@@ -31,7 +31,7 @@ See `docs/CHECKPOINTS.md` for how to pick them.
 Real scenes seldom have a perfect true transform, so on real data the check-point error and cloud-to-cloud distances are the primary numbers, and success is defined on check-point error (for example: every check point within a stated tolerance).
 
 ## Units
-LiDAR coordinate units are not yet verified as metres. Confirm by measuring a known object in the scan (door height, desk length) and record it here before quoting any distance in metres.
+LiDAR coordinates are very likely metres: the scan is 2.54 m tall with the floor at z = 2.23 (see `docs/FINDINGS.md`). Confirm with one measured object (door height, desk length) before quoting centimetre-level claims.
 
 ## Current baseline (manual six-corner method)
 Scale 0.3899; fitting RMSE 0.459; leave-one-out RMSE 0.686 (see `results/baseline_metrics.json`). No held-out check-point error exists yet.

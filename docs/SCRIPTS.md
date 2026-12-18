@@ -22,7 +22,7 @@ A dependency-free browser viewer (index.html, app.js, styles.css, config.js) tha
 
 ## Open questions only the team can answer
 1. Where did the figure 0.0368 come from, and what units and points was it computed on?
-2. Are the LiDAR coordinates in metres?
+2. ~~Are the LiDAR coordinates in metres?~~ Very likely yes (see `docs/FINDINGS.md`); confirm with one measured object.
 3. Was the earlier "chair placed elsewhere" alignment used for the final map, or the six-corner one?
-4. How were the 8,269,201-point "final" files produced from the 8,954,152-point merge?
+4. How were the 8,269,201-point "final" files produced from the 8,954,152-point merge? (They are byte-identical to each other: `Final_Result_Unclipped.ply` and `Final_Results_clipped.ply`.)
 5. 259 images are packaged, while parts of the movie show 216. Which set built the final reconstruction?

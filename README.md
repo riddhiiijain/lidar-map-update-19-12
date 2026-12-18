@@ -6,7 +6,7 @@ Framing: this work implements and benchmarks known methods. It does not claim a 
 
 ## Current status (Step 0 audit complete)
 
-Baseline from the team's packaged six-corner transform, recomputed by `scripts/reproduce_baseline.py` (units are LiDAR coordinate units; metres not yet verified):
+Baseline from the team's packaged six-corner transform, recomputed by `scripts/reproduce_baseline.py` (units are LiDAR coordinate units, very likely metres):
 
 | Quantity | Value |
 |---|---|
@@ -26,10 +26,12 @@ src/registration/                align_six_corners.py (portable), register_room.
 src/merging/                     merge_point_clouds.py (original)
 scripts/reproduce_baseline.py    reproduces and measures the manual baseline
 scripts/compare_icp_open3d.py    compares our ICP with Open3D's (run on your machine)
+scripts/real_data_check.py       consistency check of the packaged alignment on the real clouds
 tests/                           unit tests on synthetic data
 docs/SCRIPTS.md                  what each script does, and open questions
 docs/METRICS.md                  ground truth and metrics, fixed in advance
 docs/CHECKPOINTS.md              how to pick independent check points
+docs/FINDINGS.md                 what the real data shows so far
 data/correspondences/            the six-point JSON files (small)
 reference/                       the archived transform matrix
 results/                         generated metrics
@@ -57,6 +59,7 @@ python scripts/reproduce_baseline.py
 
 - Step 0 audit: done.
 - Step 1: Kabsch/Umeyama, point-to-point and point-to-plane ICP written; 13 unit tests pass on synthetic data. Comparison with Open3D: run `python scripts/compare_icp_open3d.py` (not yet run).
+- Step 3 (started): real-data check done; packaged alignment median 9.3 cm to the LiDAR, 7.7 cm after ICP (consistency, not accuracy). See `docs/FINDINGS.md`.
 - Step 2: metrics fixed in `docs/METRICS.md`; independent check points still to be picked (`docs/CHECKPOINTS.md`).
 
 ## Roadmap
