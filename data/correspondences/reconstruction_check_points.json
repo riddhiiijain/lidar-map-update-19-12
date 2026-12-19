@@ -1,0 +1,50 @@
+{
+ "point_indices": [
+  1348692,
+  2079632,
+  1665274,
+  377475,
+  975572,
+  403050,
+  5536316
+ ],
+ "coordinates": [
+  [
+   -0.744694,
+   9.223922,
+   3.157779
+  ],
+  [
+   -0.753295,
+   9.207785,
+   4.185762
+  ],
+  [
+   -1.227009,
+   8.406788,
+   4.169487
+  ],
+  [
+   0.47424,
+   7.78757,
+   3.043404
+  ],
+  [
+   1.980528,
+   10.867176,
+   2.824036
+  ],
+  [
+   -2.770921,
+   5.258931,
+   2.367295
+  ],
+  [
+   2.734628,
+   14.962091,
+   3.35798
+  ]
+ ],
+ "note": "Picked in CloudCompare 2026-12-19. Reconstruction picks are on chair_room_aligned_candidate.ply (already in LiDAR frame). Pairs 0-6 only; LiDAR #7,#8 have no reconstruction partner yet.",
+ "frame": "aligned_candidate"
+}

@@ -1,0 +1,6 @@
+id,kind,lidar_x,lidar_y,lidar_z,recon_aligned_x,recon_aligned_y,recon_aligned_z,recon_original_x,recon_original_y,recon_original_z,offset_cm,horiz_offset_cm,lidar_gap_cm,recon_gap_cm,lidar_pts_within_30cm
+0,floor,-2.811,5.429,2.101,-2.742,5.798,2.2,-1.36,-8.693,11.88,38.9,37.6,18.7,11.7,155
+1,ceiling/high,-2.816,5.422,3.045,-2.723,5.836,2.601,-0.359,-8.642,11.751,61.4,42.5,11.2,11.7,553
+2,ceiling/high,2.404,14.912,3.021,2.703,14.931,3.604,2.117,14.675,-0.836,65.5,30.0,11.0,19.8,145
+3,ceiling/high,-2.824,5.412,4.449,-2.639,6.007,4.414,4.156,-8.411,11.165,62.5,62.4,9.6,3.1,395
+4,ceiling/high,2.421,14.945,3.807,2.728,14.984,4.326,3.917,14.729,-1.049,60.4,30.9,2.3,5.2,357

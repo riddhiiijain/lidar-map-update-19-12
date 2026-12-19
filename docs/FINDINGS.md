@@ -49,3 +49,33 @@ Planes were fitted automatically (RANSAC, near-duplicates merged) in the LiDAR a
 | Room corner positions (horizontal) | about 34 cm apart at one corner, about 11 cm at the other |
 
 Reading: the vertical alignment is good, the horizontal error varies across the room, and the reconstruction's walls are not exactly perpendicular (a photogrammetric distortion a rigid or similarity transform cannot remove). A rotation of about 3 degrees seen from 10 m away is about 50 cm, which is why the corners are worse than the 9 cm median cloud distance. Fitted planes on the sparse reconstruction walls are noisy, so treat the corner numbers as plus or minus 5 to 10 cm and confirm by eye. Hand-picked check points remain the primary honest check.
+
+## 2026-12-19: check points, automatic alignment, change detection
+
+**Check points.** 5 usable landmark pairs (#0-#3, #6; #4 and #5 excluded at the user's request, possible mispicks
+or real local error, not verified; LiDAR #7, #8 have no valid reconstruction partner). Reconstruction picks are on
+`chair_room_aligned_candidate.ply`. Team alignment errors: 4.7, 6.4, 3.0, 7.4, 2.2 cm (mean 4.7). On all 7 pairs:
+mean 17.3, median 6.4, max 64.6 cm. #0-#3 lie within ~7 cm of the six fit corners, so they are weak evidence.
+See `results/check_point_results.json`.
+
+**Automatic alignment, attempt 1 (Open3D FPFH + RANSAC + ICP, `scripts/auto_align_eval.py`): failed.** Check errors
+5-12 m at every scale (0.33-0.46). Fit scores (fitness 0.18-0.31, inlier RMSE ~6 cm) cannot tell a right
+placement from a wrong one in a mostly planar room.
+
+**Attempt 2 (gravity-constrained search, `src/lidar_update/gravity_search.py`, `scripts/gravity_align_eval.py`):**
+"up" from the reconstruction's plane normals, top-down FFT correlation over scale/yaw/shift, then a 1 % scale
+scan with ICP, chosen by overlap with the LiDAR (not by check points). Real run: scale 0.399, check errors
+4.9, 5.9, 2.2, 8.4, 24.8 cm (mean 9.3). Candidates with practically the same overlap (0.321 vs 0.322) had 40 cm
+errors: the ranking is fragile. The far wall edge (#6) is the weak spot (~25 cm; consistent with the plane check).
+
+**Whole-cloud distance to LiDAR (points within 1 m):** automatic median 6.2 cm, 40 % within 5 cm, 60 % within 10 cm,
+mean 20.6 cm (CloudCompare agrees). Team packaged alignment: median 9.2 cm, 37 % / 53 %, mean 24.5 cm. The automatic
+one fits the whole room slightly better; the manual one is better at the picked landmarks.
+
+**Verdict.** Good enough to detect a ~40-50 cm object; not yet a publishable benchmark (one room, 5 pairs).
+
+**Change detection (`scripts/change_detect.py`), sandbox test on the reconstruction put back into its original frame:**
+16 compact clusters. Cluster #0 (1.4 x 1.4 m, ~1 m tall, 1.7 M points) is an isolated blob at about (1.96, 9.07) in
+the middle of the table ring, consistent with the chair. Clusters #1-#7 are strips along table edges (tops ~0.5-0.6 m
+above floor), more likely table-top alignment mismatch or objects on tables than new objects. Not yet confirmed
+against the real chair position. Figure: `results/changes_map_sandbox.png`.
