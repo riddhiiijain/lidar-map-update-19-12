@@ -12,7 +12,7 @@ Writes a CSV, a colour-coded PLY for CloudCompare (flagged = red) and a top-down
       --recon work/chair_room_dense_slim.ply --transform results/gravity_align.json
 
 Threshold guidance: alignment median error ~6 cm and ~25 cm at the worst place, so 0.25 m default.
-Finds ADDED things (red; new scan only) and REMOVED things (blue; LiDAR only, where the new scan looked). Inputs are never modified.
+Finds ADDED things (red; new scan only). With --removed (experimental, unreliable) also tries REMOVED things (blue). Inputs are never modified.
 """
 import argparse
 import csv
@@ -94,6 +94,9 @@ def main():
     ap.add_argument("--threshold", type=float, default=0.25)
     ap.add_argument("--edge-margin", type=float, default=0.6, help="ignore points this close to the room outline")
     ap.add_argument("--min-points", type=int, default=300)
+    ap.add_argument("--removed", action="store_true",
+                    help="EXPERIMENTAL, off by default: also look for objects in the LiDAR that are gone. On the test "
+                         "scene every flagged spot was a place the photos missed, not a real removal.")
     ap.add_argument("--min-floor-density", type=float, default=500.0,
                     help="a LiDAR cluster counts as REMOVED only if the new scan shows the floor there "
                          "(reconstruction floor points per m2). 0 = off. Without it, places the photos never covered "
@@ -138,43 +141,45 @@ def main():
               f"top {r['height_above_floor']:.2f} m above floor, bottom {r['bottom_above_floor']:.2f} m, "
               f"mean gap {r['mean_dist'] * 100:.0f} cm")
 
-    # ---- REMOVED: LiDAR points with no reconstruction nearby, only where the reconstruction actually looked
-    cov = np.zeros_like(room)
-    Rb = R[(R[:, 2] > floor + 0.1) & (R[:, 2] < floor + 1.8)]
-    rb = np.floor((Rb[:, :2] - lo) / cell).astype(int)
-    okb = (rb >= 0).all(1) & (rb < cov.shape).all(1)
-    cnt = np.zeros(cov.shape)
-    np.add.at(cnt, (rb[okb, 0], rb[okb, 1]), 1)
-    cov = ndimage.binary_dilation(cnt >= 20, iterations=2)
-    covered = cov & inner
-    dl = cKDTree(R[::2]).query(L)[0]
-    lij = np.floor((L[:, :2] - lo) / cell).astype(int)
-    lok = (lij >= 0).all(1) & (lij < covered.shape).all(1)
-    lin = np.zeros(len(L), bool)
-    lin[lok] = covered[lij[lok, 0], lij[lok, 1]]
-    candL = (dl > a.threshold) & lin & (L[:, 2] > floor + 0.10) & (L[:, 2] < floor + 1.8)
-    PL = L[candL]
-    rowsL, kL = cluster(PL, dl[candL], floor, max(100, a.min_points // 3))
-    ftree = cKDTree(R[(R[:, 2] > floor - 0.1) & (R[:, 2] < floor + 0.15)][:, :2])
-    for r in rowsL:
-        rad = 0.5 * max(r["size_x"], r["size_y"])
-        r["floor_pts_per_m2"] = len(ftree.query_ball_point([r["x"], r["y"]], rad)) / (np.pi * rad ** 2)
-    write_csv(out / "clusters_removed_all.csv", rowsL)
-    n_all = len(rowsL)
-    rowsL = [r for r in rowsL if r["floor_pts_per_m2"] >= a.min_floor_density]
-    write_csv(out / "clusters_removed.csv", rowsL)
-    keepL = np.zeros(len(PL), bool)
-    if rowsL:
-        cents = np.array([[r["x"], r["y"], r["z"]] for r in rowsL])
-        lab_ok = cKDTree(cents).query(PL[kL])[0] < 1.2
-        keepL[np.flatnonzero(kL)[lab_ok]] = True
-    removed = np.zeros(len(L), bool)
-    removed[np.flatnonzero(candL)[keepL]] = True
-    print(f"REMOVED (in LiDAR, missing from the new reconstruction, floor visible there): {len(rowsL)} of {n_all} compact clusters:")
-    for i, r in enumerate(rowsL[:10]):
-        print(f"  #{i}: {r['n']} pts at ({r['x']:.2f}, {r['y']:.2f}), {r['size_x']:.2f} x {r['size_y']:.2f} m, "
-              f"top {r['height_above_floor']:.2f} m above floor, bottom {r['bottom_above_floor']:.2f} m, "
-              f"mean gap {r['mean_dist'] * 100:.0f} cm, floor {r['floor_pts_per_m2']:.0f} pts/m2")
+    rowsL, removed = [], np.zeros(len(L), bool)
+    if a.removed:   # experimental: gave only false alarms on the test scene (docs/FINDINGS.md)
+        # ---- REMOVED: LiDAR points with no reconstruction nearby, only where the reconstruction actually looked
+        cov = np.zeros_like(room)
+        Rb = R[(R[:, 2] > floor + 0.1) & (R[:, 2] < floor + 1.8)]
+        rb = np.floor((Rb[:, :2] - lo) / cell).astype(int)
+        okb = (rb >= 0).all(1) & (rb < cov.shape).all(1)
+        cnt = np.zeros(cov.shape)
+        np.add.at(cnt, (rb[okb, 0], rb[okb, 1]), 1)
+        cov = ndimage.binary_dilation(cnt >= 20, iterations=2)
+        covered = cov & inner
+        dl = cKDTree(R[::2]).query(L)[0]
+        lij = np.floor((L[:, :2] - lo) / cell).astype(int)
+        lok = (lij >= 0).all(1) & (lij < covered.shape).all(1)
+        lin = np.zeros(len(L), bool)
+        lin[lok] = covered[lij[lok, 0], lij[lok, 1]]
+        candL = (dl > a.threshold) & lin & (L[:, 2] > floor + 0.10) & (L[:, 2] < floor + 1.8)
+        PL = L[candL]
+        rowsL, kL = cluster(PL, dl[candL], floor, max(100, a.min_points // 3))
+        ftree = cKDTree(R[(R[:, 2] > floor - 0.1) & (R[:, 2] < floor + 0.15)][:, :2])
+        for r in rowsL:
+            rad = 0.5 * max(r["size_x"], r["size_y"])
+            r["floor_pts_per_m2"] = len(ftree.query_ball_point([r["x"], r["y"]], rad)) / (np.pi * rad ** 2)
+        write_csv(out / "clusters_removed_all.csv", rowsL)
+        n_all = len(rowsL)
+        rowsL = [r for r in rowsL if r["floor_pts_per_m2"] >= a.min_floor_density]
+        write_csv(out / "clusters_removed.csv", rowsL)
+        keepL = np.zeros(len(PL), bool)
+        if rowsL:
+            cents = np.array([[r["x"], r["y"], r["z"]] for r in rowsL])
+            lab_ok = cKDTree(cents).query(PL[kL])[0] < 1.2
+            keepL[np.flatnonzero(kL)[lab_ok]] = True
+        removed = np.zeros(len(L), bool)
+        removed[np.flatnonzero(candL)[keepL]] = True
+        print(f"REMOVED (in LiDAR, missing from the new reconstruction, floor visible there): {len(rowsL)} of {n_all} compact clusters:")
+        for i, r in enumerate(rowsL[:10]):
+            print(f"  #{i}: {r['n']} pts at ({r['x']:.2f}, {r['y']:.2f}), {r['size_x']:.2f} x {r['size_y']:.2f} m, "
+                  f"top {r['height_above_floor']:.2f} m above floor, bottom {r['bottom_above_floor']:.2f} m, "
+                  f"mean gap {r['mean_dist'] * 100:.0f} cm, floor {r['floor_pts_per_m2']:.0f} pts/m2")
 
     rng = np.random.default_rng(0)
     keep = np.flatnonzero(~flagged & (d < 1.0))
@@ -203,12 +208,12 @@ def main():
     ax.set_aspect("equal")
     ax.set_xlabel("x (m, LiDAR frame)")
     ax.set_ylabel("y (m, LiDAR frame)")
-    ax.set_title("Red: new in the reconstruction.  Blue: in the LiDAR, gone now.  Grey: LiDAR footprint", fontsize=10)
+    ax.set_title("Red: new in the reconstruction.  Grey: LiDAR footprint" + ("  Blue: gone (experimental)" if a.removed else ""), fontsize=10)
     for s in ("top", "right"):
         ax.spines[s].set_visible(False)
     fig.tight_layout()
     fig.savefig(out / "changes_map.png")
-    print(f"wrote {out}/clusters.csv, clusters_removed.csv, changes_colored.ply, changes_map.png")
+    print(f"wrote {out}/clusters.csv, changes_colored.ply, changes_map.png")
 
 
 if __name__ == "__main__":

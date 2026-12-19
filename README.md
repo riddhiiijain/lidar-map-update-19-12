@@ -76,3 +76,6 @@ python scripts/reproduce_baseline.py
 ## Team and data
 
 This was a team project. Fill in who did what before sharing, and confirm with the team and instructor before publishing code or data; the course restricts public release of campus data.
+
+## Results
+See `docs/RESULTS.md` for the one-page summary and `docs/FINDINGS.md` for the detailed log. Removed-object detection is experimental and off by default (`--removed`); it gave only false alarms on the test scene.
