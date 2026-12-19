@@ -79,3 +79,10 @@ one fits the whole room slightly better; the manual one is better at the picked 
 the middle of the table ring, consistent with the chair. Clusters #1-#7 are strips along table edges (tops ~0.5-0.6 m
 above floor), more likely table-top alignment mismatch or objects on tables than new objects. Not yet confirmed
 against the real chair position. Figure: `results/changes_map_sandbox.png`.
+
+**Correction, confirmed by the user (2026-12-19, by knowledge of the scene, not yet measured):** cluster #0 is the
+chair, and clusters #1-#7 (strips along the table edges, tops ~0.5-0.6 m) are stools that were moved between the
+LiDAR scan and the new photos. My earlier reading of them as probable alignment mismatch was wrong. So on this
+scene the detector found the added chair and the moved stools. This is a qualitative match; no precision/recall
+has been measured yet (needs a written list of what truly changed, and the "removed" direction: stools'
+old positions should show up as LiDAR points missing from the reconstruction).
