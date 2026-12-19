@@ -79,3 +79,6 @@ This was a team project. Fill in who did what before sharing, and confirm with t
 
 ## Results
 See `docs/RESULTS.md` for the one-page summary and `docs/FINDINGS.md` for the detailed log. Removed-object detection is experimental and off by default (`--removed`); it gave only false alarms on the test scene.
+
+## Reproduce
+See `docs/REPRODUCE.md` (commands in order, with the numbers to expect) and `docs/DATA.md` (where the data comes from, and sharing).

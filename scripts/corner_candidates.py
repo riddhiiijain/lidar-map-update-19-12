@@ -22,11 +22,13 @@ from scipy.spatial import cKDTree
 sys.path.insert(0, str(Path(__file__).parent))
 from plane_check import (angle_deg, describe, merge_duplicates, ransac_planes, voxel)  # noqa: E402
 
-# original-reconstruction -> aligned-file transform fitted earlier (see docs/FINDINGS.md)
-M = np.array([[-0.034042, 0.021651, -0.397686, 2.125033],
-              [0.019983, 0.398726, 0.019997, 9.054305],
-              [0.397773, -0.018178, -0.035039, 2.998985],
-              [0, 0, 0, 1.0]])
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
+from lidar_update import config as _config  # noqa: E402
+
+_CFG = _config.load()
+M = _CFG["original_to_aligned"]           # original reconstruction -> team's aligned file (data/config.json)
+USED_PAIRS = _CFG["check_pairs_used"]     # check-point pairs kept for scoring (data/config.json)
 Minv = np.linalg.inv(M)
 
 

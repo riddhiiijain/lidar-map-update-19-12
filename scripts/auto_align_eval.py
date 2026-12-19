@@ -10,6 +10,7 @@ Units: metres (LiDAR). The reconstruction starts at arbitrary scale, so scales a
 """
 import argparse
 import json
+import sys
 from pathlib import Path
 
 import numpy as np
@@ -18,9 +19,14 @@ import open3d as o3d
 reg = o3d.pipelines.registration
 # original-reconstruction -> aligned-candidate transform (docs/FINDINGS.md); maps picks on the aligned
 # file back into the original reconstruction frame so they can score any new alignment.
-M = np.array([[-0.034042, 0.021651, -0.397686, 2.125033], [0.019983, 0.398726, 0.019997, 9.054305],
-              [0.397773, -0.018178, -0.035039, 2.998985], [0, 0, 0, 1.0]])
-USED_PAIRS = [0, 1, 2, 3, 6]          # pairs kept after excluding #4, #5 (see results/check_point_results.json)
+
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
+from lidar_update import config as _config  # noqa: E402
+
+_CFG = _config.load()
+M = _CFG["original_to_aligned"]           # original reconstruction -> team's aligned file (data/config.json)
+USED_PAIRS = _CFG["check_pairs_used"]     # check-point pairs kept for scoring (data/config.json)
 
 
 def prep(pcd, voxel):

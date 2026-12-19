@@ -1,0 +1,12 @@
+{
+  "_note": "Settings shared by the scripts. Units are metres (LiDAR frame).",
+  "original_to_aligned": [
+    [-0.034042, 0.021651, -0.397686, 2.125033],
+    [0.019983, 0.398726, 0.019997, 9.054305],
+    [0.397773, -0.018178, -0.035039, 2.998985],
+    [0.0, 0.0, 0.0, 1.0]
+  ],
+  "original_to_aligned_note": "Similarity transform fitted (exactly) from chair_room_dense.ply to the team's chair_room_aligned_candidate.ply. It maps picks made on the aligned file back into the original reconstruction frame.",
+  "check_pairs_used": [0, 1, 2, 3, 6],
+  "check_pairs_note": "Pairs #4 and #5 were excluded (possible mispicks, unverified); LiDAR #7 and #8 have no valid reconstruction partner. See results/check_point_results.json."
+}
