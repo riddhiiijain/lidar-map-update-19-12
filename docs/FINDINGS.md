@@ -86,3 +86,14 @@ LiDAR scan and the new photos. My earlier reading of them as probable alignment 
 scene the detector found the added chair and the moved stools. This is a qualitative match; no precision/recall
 has been measured yet (needs a written list of what truly changed, and the "removed" direction: stools'
 old positions should show up as LiDAR points missing from the reconstruction).
+
+**Removed-object detection (LiDAR points missing from the new scan).** First version: 26 clusters, but the user
+reports that all except two (stools that used to stand on opposite sides of the table) are places the photos never
+covered. Fix: count a LiDAR cluster as removed only if the new reconstruction shows the floor there
+(>= 500 floor points per m2; `--min-floor-density`). Floor density separated the groups cleanly: 0 to ~50 per m2 for
+the photo-missed clusters, 1,000 to 5,000 per m2 for the survivors. 4 of 26 survive: (0.77, 6.44) and (3.19, 11.68),
+which are the two stool spots per the user (2 of 2 found), plus (-2.15, 6.64) (16 x 27 cm, near the room outline) and
+(4.35, 10.45) (53 x 42 cm), which are unresolved and may be false alarms. Precision 2/4 on this one scene (from 2/26
+without the floor rule). CAUTION: the threshold was chosen after seeing the user's labels, though the gap between the
+groups is large; verify on another scene before relying on it. Removed-direction objects have a bottom 0.6-0.8 m above
+the floor because the stools' thin legs are not captured; only seat level shows.
