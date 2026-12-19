@@ -97,3 +97,8 @@ which are the two stool spots per the user (2 of 2 found), plus (-2.15, 6.64) (1
 without the floor rule). CAUTION: the threshold was chosen after seeing the user's labels, though the gap between the
 groups is large; verify on another scene before relying on it. Removed-direction objects have a bottom 0.6-0.8 m above
 the floor because the stools' thin legs are not captured; only seat level shows.
+
+**Status of the removed-object result (2026-12-19, later): UNCONFIRMED.** The user is not sure which, if any, of the
+removed-direction clusters are real. Treat "2 of 2 stool spots found" above as a hypothesis, not a result, until the
+four clusters ((0.77, 6.44), (3.19, 11.68), (-2.15, 6.64), (4.35, 10.45)) are checked against the LiDAR and the photos.
+The ADDED-direction result (chair + moved stools) was confirmed by the user and stands.
