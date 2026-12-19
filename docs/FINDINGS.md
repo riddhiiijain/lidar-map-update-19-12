@@ -102,3 +102,13 @@ the floor because the stools' thin legs are not captured; only seat level shows.
 removed-direction clusters are real. Treat "2 of 2 stool spots found" above as a hypothesis, not a result, until the
 four clusters ((0.77, 6.44), (3.19, 11.68), (-2.15, 6.64), (4.35, 10.45)) are checked against the LiDAR and the photos.
 The ADDED-direction result (chair + moved stools) was confirmed by the user and stands.
+
+**Removed-object detection: NEGATIVE result on this scene (user-checked 2026-12-19).** The user inspected all four
+clusters that survived the floor-visibility rule and none is a real removal: they are places the photos did not
+capture. So 0 of 4 are correct after the rule (and 0 of 26 before it); the earlier "2 of 2 stool spots" claim is
+retracted. This scene probably contains no true removed objects, so this is not a measured miss rate either; it is
+only a measured false-alarm count (4 false alarms, 0 true detections). The surviving clusters have bottoms
+0.6-0.8 m above the floor, i.e. at table-top level: the floor is visible beneath but the photos did not capture
+objects at that height. Floor visibility is therefore not enough to establish coverage at table height. A better
+coverage test would check that the reconstruction has any points at the SAME height band around the cluster.
+Do not report removed-object detection as working.
