@@ -27,6 +27,7 @@ src/merging/                     merge_point_clouds.py (original)
 scripts/reproduce_baseline.py    reproduces and measures the manual baseline
 scripts/compare_icp_open3d.py    compares our ICP with Open3D's (run on your machine)
 scripts/real_data_check.py       consistency check of the packaged alignment on the real clouds
+scripts/plane_check.py           automatic plane and corner consistency check
 tests/                           unit tests on synthetic data
 docs/SCRIPTS.md                  what each script does, and open questions
 docs/METRICS.md                  ground truth and metrics, fixed in advance

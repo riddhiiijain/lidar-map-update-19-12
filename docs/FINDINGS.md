@@ -34,3 +34,18 @@ Scale sensitivity (scale about the centroid, then ICP): median distance 8.4 cm a
 2. How the 8,269,201-point final files were produced from the merge.
 3. Which image set (216 or 259) built the final reconstruction.
 4. Whether `register_room.py` was ever run on the real room.
+
+## Aligned file is not the archived transform (checked 18 Dec)
+`chair_room_aligned_candidate.ply` equals an exact similarity transform of `chair_room_dense.ply` (200,000 matched points, zero residual), but with scale 0.3997 and a rotation 4.6 degrees different from `six_corner_transform.txt` (scale 0.3899). The delivered alignment therefore came from an undocumented fit. Not yet verified: whether the combined candidate and the "final" files used the same transform as this aligned file.
+
+## Automatic plane-based check (`scripts/plane_check.py`, run 19 Dec)
+Planes were fitted automatically (RANSAC, near-duplicates merged) in the LiDAR and in the aligned reconstruction, then paired. This tests geometric consistency, not independent ground truth; pairing uses the alignment being tested.
+
+| Check | Result |
+|---|---|
+| Floor height | matched floor planes agree to about 1 to 2 cm, normals within about 1 degree |
+| Wall direction (about the vertical axis) | one wall family agrees within about 1 degree, the other differs by about 2 to 3 degrees |
+| Angle between the two wall families | about 90.4 degrees in the LiDAR, about 89 degrees in the reconstruction |
+| Room corner positions (horizontal) | about 34 cm apart at one corner, about 11 cm at the other |
+
+Reading: the vertical alignment is good, the horizontal error varies across the room, and the reconstruction's walls are not exactly perpendicular (a photogrammetric distortion a rigid or similarity transform cannot remove). A rotation of about 3 degrees seen from 10 m away is about 50 cm, which is why the corners are worse than the 9 cm median cloud distance. Fitted planes on the sparse reconstruction walls are noisy, so treat the corner numbers as plus or minus 5 to 10 cm and confirm by eye. Hand-picked check points remain the primary honest check.
