@@ -68,9 +68,14 @@ def main():
     planes = pc.merge_duplicates(pc.ransac_planes(pc.voxel(Rs, 0.1 * (a.plane_thr / 0.1)), a.plane_thr), max_offset=4 * a.plane_thr)
     ups = g.up_candidates([p["n"] for p in planes[:8]])
     print(f"{len(planes)} planes -> {len(ups)} 'up' hypotheses")
-    found = g.search(Ls, Rs, ups, np.linspace(a.min_scale, a.max_scale, a.scale_steps), yaw_step_deg=5, top_k=60)
+    found = g.search(Ls, Rs, ups, np.linspace(a.min_scale, a.max_scale, a.scale_steps), yaw_step_deg=5, top_k=60, verbose=True)
     cands = g.distinct(found, 6)
-    ranked = sorted([g.refine_scale(Ls, Rs, h) for h in cands], key=lambda r: -r["inlier_frac"])
+    print(f"search done; refining {len(cands)} candidates with ICP (1-3 minutes)", flush=True)
+    refined = []
+    for i, h in enumerate(cands, 1):
+        refined.append(g.refine_scale(Ls, Rs, h))
+        print(f"  refined {i}/{len(cands)}", flush=True)
+    ranked = sorted(refined, key=lambda r: -r["inlier_frac"])
 
     corr = Path("data/correspondences")
     Lc = np.array(json.load(open(corr / "lidar_check_points.json"))["coordinates"])[USED_PAIRS]

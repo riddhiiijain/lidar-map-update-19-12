@@ -72,7 +72,7 @@ def floor_height(points, bins=0.05, lowest_fraction=0.5):
     return float(e[i] + bins / 2)
 
 
-def search(lidar, recon, up_dirs, scales, yaw_step_deg=5.0, cell=0.1, top_k=10, n=512, seed=0):
+def search(lidar, recon, up_dirs, scales, yaw_step_deg=5.0, cell=0.1, top_k=10, n=512, seed=0, verbose=False):
     """Return a ranked list of hypotheses: dict(score, scale, yaw, up, T) with T recon -> LiDAR.
 
     lidar: (N,3) in the LiDAR frame (z up). recon: (M,3) in its own frame. Both should be cropped of
@@ -85,6 +85,8 @@ def search(lidar, recon, up_dirs, scales, yaw_step_deg=5.0, cell=0.1, top_k=10, 
     FL = np.fft.fft2(Limg)
     z_floor_L = floor_height(lidar)
     hyps = []
+    total = len(up_dirs) * len(scales)
+    done = 0
     for u in up_dirs:
         Ru = rotation_taking_to_z(u)
         P = recon @ Ru.T
@@ -93,6 +95,9 @@ def search(lidar, recon, up_dirs, scales, yaw_step_deg=5.0, cell=0.1, top_k=10, 
         c0 = Pb[:, :2].mean(0)
         base = Pb[:, :2] - c0
         for s in scales:
+            if verbose:
+                done += 1
+                print(f"  search {done}/{total} (scale {s:.3f})", flush=True)
             for yaw in np.arange(0, 360, yaw_step_deg):
                 a = np.radians(yaw)
                 Rz = np.array([[np.cos(a), -np.sin(a)], [np.sin(a), np.cos(a)]])
