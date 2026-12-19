@@ -1,84 +1,74 @@
-# LiDAR map update from phone photogrammetry
+# LiDAR map update from phone photos
 
-Goal: turn a manual "add a chair to a LiDAR map" demo (CEC201, Team HP) into a measured, reproducible pipeline: automatic registration of a photogrammetry cloud to a LiDAR map, with scale recovery, change detection and honest evaluation.
+Can a few phone photos update an old LiDAR map? This project takes a LiDAR scan of a lab and a 3D reconstruction
+built from phone photos taken later, **aligns the two automatically** (no hand-picked corners), and **finds what
+changed**: here, an added chair and moved stools.
 
-Framing: this work implements and benchmarks known methods. It does not claim a new registration method.
+It started as a team demo for CEC201 (Team HP) in which a chair was added to the LiDAR map by hand. This repo turns that
+into a measured, reproducible pipeline. It implements and benchmarks known methods; it does not claim a new
+registration method.
 
-## Current status (Step 0 audit complete)
+![Change map: red is new in the photo reconstruction, grey is the LiDAR floor plan](results/change/changes_map.png)
 
-Baseline from the team's packaged six-corner transform, recomputed by `scripts/reproduce_baseline.py` (units are LiDAR coordinate units, very likely metres):
+*Top-down map in LiDAR coordinates (metres). Red: present in the new photo reconstruction but absent from the LiDAR.
+The large blob in the middle of the table ring is the chair; the strips along the table edges are moved stools.*
 
-| Quantity | Value |
+## Headline results (one room, one scan)
+
+| Part | Result |
 |---|---|
-| Scale (reconstruction to LiDAR) | 0.3899 |
-| Six-point fitting RMSE | 0.459 |
-| Leave-one-out RMSE (fit on 5, predict the 6th) | 0.686 |
+| Automatic alignment | scale 0.399 recovered with no manual input; median distance to the LiDAR **6.2 cm** over the room (the team's manual alignment: 9.2 cm) |
+| Alignment at 5 hand-picked landmarks | mean **9.3 cm**, worst 24.8 cm at one wall edge (manual alignment: 4.7 cm mean) |
+| Added objects | chair and moved stools found, confirmed by the team |
+| Removed objects | **did not work**: every flagged spot was a place the photos had missed (experimental, off by default) |
 
-The fitting error is measured at the points that determined the transform, so it is optimistic. The leave-one-out error is the first independent estimate. Earlier figures (for example 0.0368) are not supported by any packaged file and are not used here.
+Honest limits: one room; only 5 check pairs, from about three places in the room; the ranking between near-identical
+candidate alignments is fragile (one with almost the same score was 40 cm off); changes smaller than about 20-25 cm
+cannot be told apart from alignment error. Details: [`docs/RESULTS.md`](docs/RESULTS.md) and the full log
+[`docs/FINDINGS.md`](docs/FINDINGS.md), including what failed (generic feature matching put the cloud metres away).
 
-## Layout
+## How it works
 
-```
-src/lidar_update/similarity.py   Umeyama/Kabsch transform and fit/leave-one-out errors (tested)
-src/lidar_update/icp.py          point-to-point and point-to-plane ICP (tested)
-src/lidar_update/metrics.py      rotation/translation/scale error, check points, cloud-to-cloud
-src/registration/                align_six_corners.py (portable), register_room.py (original)
-src/merging/                     merge_point_clouds.py (original)
-scripts/reproduce_baseline.py    reproduces and measures the manual baseline
-scripts/compare_icp_open3d.py    compares our ICP with Open3D's (run on your machine)
-scripts/real_data_check.py       consistency check of the packaged alignment on the real clouds
-scripts/plane_check.py           automatic plane and corner consistency check
-tests/                           unit tests on synthetic data
-docs/SCRIPTS.md                  what each script does, and open questions
-docs/METRICS.md                  ground truth and metrics, fixed in advance
-docs/CHECKPOINTS.md              how to pick independent check points
-docs/FINDINGS.md                 what the real data shows so far
-data/correspondences/            the six-point JSON files (small)
-reference/                       the archived transform matrix
-results/                         generated metrics
-dashboard/                       original browser viewer
-```
+1. Find "up" in the reconstruction from its largest flat surfaces (the LiDAR already has z up).
+2. Search scale, turn angle and shift on a top-down picture of the walls (FFT correlation), then refine each
+   candidate with ICP and a 1 % scale scan. Choose by overlap with the LiDAR, never by the check points.
+3. Compare the aligned reconstruction with the LiDAR. Points more than 25 cm away, above the floor and away from the
+   room outline are grouped into compact clusters.
 
-Large files (PLY clouds, photos, COLMAP/OpenMVS output) are not stored here; see `.gitignore`. Keep the original submission archives unchanged.
-
-## Setup
+## Quick start
 
 ```sh
 python3 -m venv .venv && source .venv/bin/activate
-python -m pip install numpy scipy pytest open3d
-python -m pip freeze > requirements-used.txt
+python -m pip install -r requirements.txt
+python -m pytest -q                      # 16 tests
+python scripts/reproduce_baseline.py     # the team's manual baseline, from files in this repo
 ```
 
-## Run
+The large input files are not in Git; **[`docs/REPRODUCE.md`](docs/REPRODUCE.md)** lists every command in order with
+the numbers to expect, and [`docs/DATA.md`](docs/DATA.md) says where the data comes from.
 
-```sh
-python -m pytest -q
-python scripts/reproduce_baseline.py
+## What is where
+
 ```
-
-## Progress
-
-- Step 0 audit: done.
-- Step 1: Kabsch/Umeyama, point-to-point and point-to-plane ICP written; 13 unit tests pass on synthetic data. Comparison with Open3D: run `python scripts/compare_icp_open3d.py` (not yet run).
-- Step 3 (started): real-data check done; packaged alignment median 9.3 cm to the LiDAR, 7.7 cm after ICP (consistency, not accuracy). See `docs/FINDINGS.md`.
-- Step 2: metrics fixed in `docs/METRICS.md`; independent check points still to be picked (`docs/CHECKPOINTS.md`).
-
-## Roadmap
-
-1. Rebuild the basics and tests (this repo): Kabsch, Umeyama, point-to-point ICP.
-2. Define ground truth: independent check points never used in a fit, and fixed metrics.
-3. Automatic pipeline: preprocessing, scale recovery (markers / Umeyama / TEASER++), FPFH + RANSAC, point-to-plane ICP.
-4. Change detection with a noise-aware level of detection.
-5. More scenes and a published baseline (Colmap-PCD).
-6. Ablations (frames 28 / 72 / 144 / 216, voxel size, scale method).
-7. Write-up and one-command demo.
+src/lidar_update/   similarity.py (Kabsch/Umeyama), icp.py, metrics.py, gravity_search.py (automatic alignment),
+                    plyio.py (PLY reader), config.py            - all tested or exercised by the scripts
+scripts/            prepare_inputs.py, gravity_align_eval.py (main result), change_detect.py, reproduce_baseline.py,
+                    real_data_check.py, plane_check.py, corner_candidates.py, compare_icp_*.py,
+                    auto_align_eval.py (the documented failed attempt)
+tests/              unit tests (synthetic data, PLY reader, config)
+data/               small inputs: six-corner pairs, check-point pairs, config.json
+docs/               REPRODUCE, DATA, RESULTS, FINDINGS, METRICS, CHECKPOINTS, SCRIPTS
+results/            small generated outputs (alignment, check-point errors, change clusters, change map)
+src/registration/, src/merging/, dashboard/   the team's original code, kept as it was
+```
 
 ## Team and data
 
-This was a team project. Fill in who did what before sharing, and confirm with the team and instructor before publishing code or data; the course restricts public release of campus data.
+This was a team project; fill in who did what before sharing. The point clouds, photos and COLMAP/OpenMVS outputs
+are the team's coursework data and are **not** included. Confirm with the team and instructor before publishing code
+or data: the course restricts public release of campus data.
 
-## Results
-See `docs/RESULTS.md` for the one-page summary and `docs/FINDINGS.md` for the detailed log. Removed-object detection is experimental and off by default (`--removed`); it gave only false alarms on the test scene.
+## Next steps that would change the conclusions
 
-## Reproduce
-See `docs/REPRODUCE.md` (commands in order, with the numbers to expect) and `docs/DATA.md` (where the data comes from, and sharing).
+More rooms or scans; 10 or more check pairs spread over the room; a written list of true changes per scene to score
+precision and recall; a better test for "removed" objects; a comparison with an existing tool.
